@@ -1,0 +1,26 @@
+---
+- name: Base system configs
+  hosts: all
+  become: yes
+
+  vars:
+    backup_dir: /var/backups/configs
+    
+
+    files_to_backup:
+      - /etc/nginx
+      - /etc/ssh
+      - /etc/fstab
+      - /etc/systemd
+
+  tasks:
+    - name: Create backup directory
+      file:
+        path: "{{ backup_dir }}"
+        state: directory
+
+    - name : Archive important configs
+      archive:  
+          path: "{{ files_to_backup }}"
+          dest: "{{ backup_dir }}/configs_backup_{{ ansible_date_time.date }}.tar.gz"        
+  

@@ -1,0 +1,29 @@
+---
+- name: Create admin user with SSH keys
+  hosts: all
+  become: yes
+
+  vars:
+    user_name: admin
+    ssh_key_path: /home/admin/.ssh/authorized_rsa.pub
+
+  tasks:
+    - name: Create user
+      user:
+        name: "{{ user_name }}"
+        shell: /bin/bash
+        groups: sudo
+        append: yes
+
+    - name: Add ssh keys
+      authorized_key:
+        user: "{{ user_name }}"
+        key: "{{ lookup('file', ssh_key_path) }}"
+
+    - name: Allow sudo without password
+      lineinfile:
+        path: /etc/sudoers
+        regexp: '^%{{ user_name }}'
+        line: '%{{ user_name }} ALL=(ALL) NOPASSWD:ALL'
+        validate: 'visudo -cf %s'
+                 

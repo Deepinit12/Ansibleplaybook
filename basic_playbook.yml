@@ -1,0 +1,25 @@
+---
+- name: Base system setup
+  hosts: all
+  become: yes
+
+  tasks:
+    base_packages:
+      - htop
+      - curl
+      - vim
+      - net-tools
+      - tree
+  tasks: 
+    -name: Update package cache
+    apt:
+       update_cache: yes  
+
+    -name: Upgrade system base_packages
+    apt:
+        upgrade: dist
+
+    -name: Install base packages
+    apt:
+        name: "{{ base_packages }}"
+        state: present             

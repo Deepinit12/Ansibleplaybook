@@ -1,0 +1,63 @@
+---
+- name: Install and Configure Node Exporter
+  hosts: monitoring
+  become: yes
+
+  vars:
+    version: "1.7.0"
+    bin_path: "/usr/local/bin/node_exporter"
+
+
+  tasks:
+    - name: Download binary
+      get_url:
+        url: "https://github.com/prometheus/node_exporter/releases/download/v{{ version }}/node_exporter-{{ version }}.linux-amd64.tar.gz"
+        dest: "/tmp/node_exporter-{{version}}.tar.gz"
+
+    - name: Extract binary
+      unarchive:
+          src: "/tmp/node_exporter-{{ version }}.tar.gz"
+          dest: "/tmp/"
+          remote_src: yes
+
+    - name: Install binary
+      copy:
+        src: "/tmp/node_exporter-{{ version }}.linux-amd64/node_exporter"
+        dest: "{{ bin_path }}"
+        mode: '0755'
+
+    - name: Create node_exporter user
+      user:
+        name: node_exporter
+        shell: /usr/sbin/nologin
+      
+    
+    
+    
+    
+    
+    - name: Create systemd service
+      copy:
+        dest: /etc/systemd/system/node_exporter.service
+        content: |
+          [Unit]
+          Description=Node Exporter
+          After=network.target
+
+          [Service]
+          User=node_exporter
+          ExecStart={{ bin_path }}
+
+          [Install]
+          WantedBy=multi-user.target
+
+    - name: Delete temporary files
+      file:
+        src: "/tmp/node_exporter-{{ version }}.linux-amd64" 
+        state: absent     
+
+    - name: Start service
+      systemd:
+        name: node_exporter
+        enabled: yes
+        state: started             
